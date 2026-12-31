@@ -209,13 +209,13 @@ class _ShellState extends State<Shell> {
         decoration: const InputDecoration(isDense: true, border: OutlineInputBorder(),
             contentPadding: EdgeInsets.symmetric(horizontal: 10, vertical: 8)),
         items: _schools.map((v) => DropdownMenuItem(value: v, child: Text(v, overflow: TextOverflow.ellipsis))).toList(),
-        onChanged: (v) { if (v != null) c.run(c.api.scope(v, s.academicYear)); },
+        onChanged: (v) { if (v != null) c.run(() => c.api.scope(v, s.academicYear)); },
       )),
       const SizedBox(width: 8),
       DropdownButton<String>(
         value: _years.contains(s.academicYear) ? s.academicYear : _years.first,
         items: _years.map((v) => DropdownMenuItem(value: v, child: Text(v))).toList(),
-        onChanged: (v) { if (v != null) c.run(c.api.scope(s.school, v)); },
+        onChanged: (v) { if (v != null) c.run(() => c.api.scope(s.school, v)); },
       ),
     ]),
   );

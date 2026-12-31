@@ -131,7 +131,7 @@ class SchoolState {
     required this.stats,
   });
 
-  static String? _str(Map<String, dynamic> j, String key, [String fallback = '']) =>
+  static String _str(Map<String, dynamic> j, String key, [String fallback = '']) =>
       j[key] == null ? fallback : j[key].toString();
 
   static int _int(Map<String, dynamic> j, String key, [int fallback = 0]) =>

@@ -94,7 +94,7 @@ Widget _busCard(AppController c) {
               : i < s.busIndex ? const Text('Passed', style: TextStyle(color: kMuted)) : null,
         )),
         const SizedBox(height: 8),
-        ActionButton(label: 'Move bus to next stop', onPressed: () => c.run(c.api.nextBus())),
+        ActionButton(label: 'Move bus to next stop', onPressed: () => c.run(() => c.api.nextBus())),
       ],
     ),
   );
@@ -115,8 +115,8 @@ Widget _libraryCard() => SectionCard(
       child: Column(children: [
         RowLine(label: const Text('Science Atlas, available'),
             trailing: const Text('Available', style: TextStyle(color: kOk))),
-        RowLine(label: const Text('Tamil Stories, 4 days late, fine ₹8'),
-            trailing: const Text('Fine ₹8', style: TextStyle(color: kBad))),
+        RowLine(label: const Text('Tamil Stories, 4 days late, fine â‚¹8'),
+            trailing: const Text('Fine â‚¹8', style: TextStyle(color: kBad))),
       ]),
     );
 
@@ -155,7 +155,7 @@ Widget _homeworkCard(AppController c, String role) {
         hint: 'Title, e.g. Fractions sheet',
         buttonLabel: 'Assign',
         onSubmit: (title) async {
-          await c.run(c.api.assignHomework(title, '09-01-2027'), 'Homework assigned');
+          await c.run(() => c.api.assignHomework(title, '09-01-2027'), 'Homework assigned');
         },
       ),
     ),
@@ -175,14 +175,14 @@ Widget _homeworkCard(AppController c, String role) {
                           : PromptInput(
                               hint: 'Grade',
                               buttonLabel: 'Save grade',
-                              onSubmit: (g) => c.run(c.api.gradeHomework(h.id, g), 'Grade saved'),
+                              onSubmit: (g) => c.run(() => c.api.gradeHomework(h.id, g), 'Grade saved'),
                             ))
                       : const Text('Awaiting', style: TextStyle(color: kMuted)))
                   : (h.submitted
                       ? Text('Submitted ${h.grade}', style: const TextStyle(color: kOk))
                       : ActionButton(
                           label: 'Submit',
-                          onPressed: () => c.run(c.api.submitHomework(h.id), 'Submitted'),
+                          onPressed: () => c.run(() => c.api.submitHomework(h.id), 'Submitted'),
                         )),
             )).toList()),
     ),
@@ -198,7 +198,7 @@ Widget _feeStructureCard(AppController c) {
       RowLine(label: const Text('Tuition'), trailing: Text(s.inr(tuition))),
       RowLine(label: const Text('Instalments'), trailing: Text('2 of ${s.inr((tuition - scholarship) / 2)}')),
       RowLine(label: const Text('Sibling scholarship 10%'),
-          trailing: const Text('−₹1,200', style: TextStyle(color: kOk))),
+          trailing: const Text('âˆ’â‚¹1,200', style: TextStyle(color: kOk))),
       RowLine(label: const Text('Total'),
           trailing: Text(s.inr(tuition - scholarship),
               style: const TextStyle(fontWeight: FontWeight.w800))),
@@ -299,7 +299,7 @@ Map<String, Map<String, PageBuilder>> rolePages() {
                   Text(s_inr(c.state, k.due), style: const TextStyle(fontWeight: FontWeight.w700)),
                   const SizedBox(width: 8),
                   ActionButton(label: 'Record payment',
-                      onPressed: () => c.run(c.api.payFees(k.id), 'Demo payment recorded')),
+                      onPressed: () => c.run(() => c.api.payFees(k.id), 'Demo payment recorded')),
                 ])
               : const Text('Paid', style: TextStyle(color: kOk, fontWeight: FontWeight.w800)),
         )).toList(),
@@ -312,10 +312,10 @@ Map<String, Map<String, PageBuilder>> rolePages() {
           trailing: l.status == 'Pending'
               ? Row(mainAxisSize: MainAxisSize.min, children: [
                   ActionButton(label: 'Approve',
-                      onPressed: () => c.run(c.api.leaveDecision(l.id, 'Approved'))),
+                      onPressed: () => c.run(() => c.api.leaveDecision(l.id, 'Approved'))),
                   const SizedBox(width: 6),
                   PillButton(label: 'Reject', color: kBad,
-                      onPressed: () => c.run(c.api.leaveDecision(l.id, 'Rejected'))),
+                      onPressed: () => c.run(() => c.api.leaveDecision(l.id, 'Rejected'))),
                 ])
               : Text(l.status, style: const TextStyle(fontWeight: FontWeight.w800)),
         )).toList(),
@@ -328,14 +328,14 @@ Map<String, Map<String, PageBuilder>> rolePages() {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text('Students: ${s.studentsCount}'),
-            Slider(value: s.studentsCount.toDouble(), min: 100, max: 3000, step: 50,
-                onChanged: (v) => c.run(c.api.pricing(v.toInt(), s.price, s.cost))),
+            Slider(value: s.studentsCount.toDouble(), min: 100, max: 3000, divisions: 58,
+                onChanged: (v) => c.run(() => c.api.pricing(v.toInt(), s.price, s.cost))),
             Text('Your price per student per month: ${s.inr(s.price)}'),
-            Slider(value: s.price.toDouble(), min: 5, max: 150, step: 5,
-                onChanged: (v) => c.run(c.api.pricing(s.studentsCount, v.toInt(), s.cost))),
+            Slider(value: s.price.toDouble(), min: 5, max: 150, divisions: 29,
+                onChanged: (v) => c.run(() => c.api.pricing(s.studentsCount, v.toInt(), s.cost))),
             Text('Your running cost per student per month: ${s.inr(s.cost)}'),
-            Slider(value: s.cost.toDouble(), min: 1, max: 60, step: 1,
-                onChanged: (v) => c.run(c.api.pricing(s.studentsCount, s.price, v.toInt()))),
+            Slider(value: s.cost.toDouble(), min: 1, max: 60, divisions: 59,
+                onChanged: (v) => c.run(() => c.api.pricing(s.studentsCount, s.price, v.toInt()))),
             const SizedBox(height: 8),
             StatsGrid(tiles: [
               StatTile(value: s.inr(s.studentsCount * s.price), label: 'monthly revenue'),
@@ -369,13 +369,13 @@ Map<String, Map<String, PageBuilder>> rolePages() {
                 ]),
                 trailing: stage < 3
                     ? ActionButton(label: 'Move to ${stages[stage + 1]}',
-                        onPressed: () => c.run(c.api.advanceAdmission(i)))
+                        onPressed: () => c.run(() => c.api.advanceAdmission(i)))
                     : const Text('Done', style: TextStyle(color: kOk, fontWeight: FontWeight.w800)),
               );
             }),
             const SizedBox(height: 10),
             PromptInput(hint: 'Child and class', buttonLabel: 'Add enquiry',
-                onSubmit: (v) => c.run(c.api.admit(v, 0))),
+                onSubmit: (v) => c.run(() => c.api.admit(v, 0))),
           ],
         )),
       ]);
@@ -394,7 +394,7 @@ Map<String, Map<String, PageBuilder>> rolePages() {
           if (s.subscriptionActive)
             const Text('Demo subscription active. No charge made.',
                 style: TextStyle(color: kOk, fontWeight: FontWeight.w700))
-          else ActionButton(label: 'Start subscription (demo)', onPressed: () => c.run(c.api.subscribe())),
+          else ActionButton(label: 'Start subscription (demo)', onPressed: () => c.run(() => c.api.subscribe())),
         ])),
       ]);
     },
@@ -411,7 +411,7 @@ Map<String, Map<String, PageBuilder>> rolePages() {
                 c.notify('Enter as: YYYY-MM-DD|YYYY-MM-DD|reason');
                 return;
               }
-              await c.run(c.api.declareHoliday(parts[0], parts[1], parts[2]), 'Parents notified');
+              await c.run(() => c.api.declareHoliday(parts[0], parts[1], parts[2]), 'Parents notified');
             }),
           const SizedBox(height: 8),
           const Text('Format: from date | to date | reason', style: TextStyle(fontSize: 11, color: kMuted)),
@@ -452,7 +452,7 @@ Map<String, Map<String, PageBuilder>> rolePages() {
       SectionCard(title: 'Timetable builder', child: PromptInput(
         hint: 'Period number 1 to 8', buttonLabel: 'Assign Meena to 6B Monday',
         keyboardType: TextInputType.number,
-        onSubmit: (v) {
+        onSubmit: (v) async {
           final n = int.tryParse(v);
           if (n == null || n < 1 || n > 8) c.notify('Enter a period from 1 to 8');
           else if (n == 1) c.notify('Conflict: Meena already teaches 6A then');
@@ -465,7 +465,7 @@ Map<String, Map<String, PageBuilder>> rolePages() {
     'Circulars': (context, c) => ListView(padding: const EdgeInsets.all(14), children: [
       SectionCard(title: 'Announcement', child: PromptInput(
         hint: 'What should parents know?', buttonLabel: 'Send by push, SMS and WhatsApp',
-        onSubmit: (v) => c.run(c.api.declareHoliday(
+        onSubmit: (v) => c.run(() => c.api.declareHoliday(
             '2027-01-23', '2027-01-23', v), 'Announcement sent'),
       )),
       _notices(c.state),
@@ -488,7 +488,7 @@ Map<String, Map<String, PageBuilder>> rolePages() {
             label: k.present ? 'Present' : 'Absent',
             selected: k.present,
             color: kOk,
-            onPressed: () => c.run(c.api.attendance(k.id, !k.present)),
+            onPressed: () => c.run(() => c.api.attendance(k.id, !k.present)),
           ),
         )).toList(),
       )),
@@ -504,7 +504,7 @@ Map<String, Map<String, PageBuilder>> rolePages() {
             const SizedBox(height: 10),
             ActionButton(label: 'Scan sample test',
                 done: s.scanned, doneLabel: 'Scanned',
-                onPressed: () => c.run(c.api.scanSampleTest(), 'Sample scan complete')),
+                onPressed: () => c.run(() => c.api.scanSampleTest(), 'Sample scan complete')),
           ],
         )),
         HeatmapCard(topics: s.topics, rows: s.students
@@ -529,12 +529,12 @@ Map<String, Map<String, PageBuilder>> rolePages() {
                 )),
             const SizedBox(height: 8),
             if (!s.remedialCreated)
-              ActionButton(label: 'Create remedial work', onPressed: () => c.run(c.api.createRemedial()))
+              ActionButton(label: 'Create remedial work', onPressed: () => c.run(() => c.api.createRemedial()))
             else ActionButton(
               label: s.remedialSent ? 'Sent to parents' : 'Send to parents',
               done: s.remedialSent,
               doneLabel: 'Sent to parents',
-              onPressed: () => c.run(c.api.sendRemedial(), 'Practice plan sent (simulated)'),
+              onPressed: () => c.run(() => c.api.sendRemedial(), 'Practice plan sent (simulated)'),
             ),
           ],
         )),
@@ -573,7 +573,7 @@ Map<String, Map<String, PageBuilder>> rolePages() {
             ActionButton(
               label: s.examPublished ? 'Published' : 'Publish report cards',
               done: s.examPublished, doneLabel: 'Published',
-              onPressed: () => c.run(c.api.publishExam(s.examMarks), 'Report card is ready'),
+              onPressed: () => c.run(() => c.api.publishExam(s.examMarks), 'Report card is ready'),
             ),
           ],
         )),
@@ -583,10 +583,10 @@ Map<String, Map<String, PageBuilder>> rolePages() {
     'Leave': (context, c) => ListView(padding: const EdgeInsets.all(14), children: [
       SectionCard(title: 'Apply for leave', child: PromptInput(
         hint: 'Date (YYYY-MM-DD)|Reason', buttonLabel: 'Send request',
-        onSubmit: (v) {
+        onSubmit: (v) async {
           final parts = v.split('|');
           if (parts.length != 2) { c.notify('Enter as: YYYY-MM-DD|reason'); return; }
-          c.run(c.api.applyLeave('Meena', parts[0], parts[1]), 'Leave request sent');
+          await c.run(() => c.api.applyLeave('Meena', parts[0], parts[1]), 'Leave request sent');
         },
       )),
     ]),
@@ -606,7 +606,7 @@ Map<String, Map<String, PageBuilder>> rolePages() {
           ...s.students.map((k) => RowLine(
             label: Text(k.name),
             trailing: Wrap(spacing: 4, children: ['P', 'A', 'L', 'H'].map((code) => InkWell(
-              onTap: () => c.run(c.api.periodAttendance(k.id, code)),
+              onTap: () => c.run(() => c.api.periodAttendance(k.id, code)),
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 6),
                 decoration: BoxDecoration(
@@ -659,14 +659,14 @@ Map<String, Map<String, PageBuilder>> rolePages() {
       final s = c.state;
       final k = s.anu;
       final w = k == null ? <String>[] : s.weakTopics(k);
-      final ta = s.language == 'தமிழ்';
+      final ta = s.language == 'à®¤à®®à®¿à®´à¯';
       final names = {
-        'Fractions': 'பின்னங்கள்', 'Algebra': 'இயற்கணிதம்',
-        'Decimals': 'தசமங்கள்', 'Geometry': 'வடிவியல்',
+        'Fractions': 'à®ªà®¿à®©à¯à®©à®™à¯à®•à®³à¯', 'Algebra': 'à®‡à®¯à®±à¯à®•à®£à®¿à®¤à®®à¯',
+        'Decimals': 'à®¤à®šà®®à®™à¯à®•à®³à¯', 'Geometry': 'à®µà®Ÿà®¿à®µà®¿à®¯à®²à¯',
       };
       final text = ta
-          ? '${k != null && k.present ? 'அனு இன்று பள்ளிக்கு வந்துள்ளார்.' : 'அனு இன்று பள்ளிக்கு வரவில்லை.'} '
-              '${w.isNotEmpty ? 'பயிற்சி தேவை: ${w.map((x) => names[x] ?? x).join(', ')}' : ''}'
+          ? '${k != null && k.present ? 'à®…à®©à¯ à®‡à®©à¯à®±à¯ à®ªà®³à¯à®³à®¿à®•à¯à®•à¯ à®µà®¨à¯à®¤à¯à®³à¯à®³à®¾à®°à¯.' : 'à®…à®©à¯ à®‡à®©à¯à®±à¯ à®ªà®³à¯à®³à®¿à®•à¯à®•à¯ à®µà®°à®µà®¿à®²à¯à®²à¯ˆ.'} '
+              '${w.isNotEmpty ? 'à®ªà®¯à®¿à®±à¯à®šà®¿ à®¤à¯‡à®µà¯ˆ: ${w.map((x) => names[x] ?? x).join(', ')}' : ''}'
           : 'Anu is ${k != null && k.present ? 'at school' : 'absent'} today. '
               '${w.isNotEmpty ? 'Needs practice in ${w.join(' and ')}.' : ''}';
       return ListView(padding: const EdgeInsets.all(14), children: [
@@ -675,10 +675,10 @@ Map<String, Map<String, PageBuilder>> rolePages() {
           children: [
             Wrap(spacing: 8, children: [
               PillButton(label: 'English', selected: !ta,
-                  onPressed: () => c.run(c.api.setLanguage('English'))),
-              PillButton(label: 'தமிழ்', selected: ta,
-                  onPressed: () => c.run(c.api.setLanguage('தமிழ்'))),
-            ]),
+                  onPressed: () => c.run(() => c.api.setLanguage('English'))),
+              PillButton(label: 'à®¤à®®à®¿à®´à¯', selected: ta,
+                  onPressed: () => c.run(() => c.api.setLanguage('தமிழ்'))),
+]),
             const SizedBox(height: 10),
             Text(text),
           ],
@@ -706,7 +706,7 @@ Map<String, Map<String, PageBuilder>> rolePages() {
             : RowLine(
                 label: Text(c.state.inr(k.due), style: const TextStyle(fontWeight: FontWeight.w800)),
                 trailing: ActionButton(label: 'Pay (demo)',
-                    onPressed: () => c.run(c.api.payFees(k.id), 'Fee payment received (demo)')),
+                    onPressed: () => c.run(() => c.api.payFees(k.id), 'Fee payment received (demo)')),
               )),
       ]);
     },
@@ -760,15 +760,15 @@ Map<String, Map<String, PageBuilder>> rolePages() {
     'Child leave': (context, c) => ListView(padding: const EdgeInsets.all(14), children: [
       SectionCard(title: 'Request leave', child: PromptInput(
         hint: 'Date (YYYY-MM-DD)|Reason', buttonLabel: 'Send',
-        onSubmit: (v) {
+        onSubmit: (v) async {
           final parts = v.split('|');
           if (parts.length != 2) { c.notify('Enter as: YYYY-MM-DD|reason'); return; }
-          c.run(c.api.applyLeave('Anu', parts[0], parts[1]), 'Leave request sent');
+          await c.run(() => c.api.applyLeave('Anu', parts[0], parts[1]), 'Leave request sent');
         },
       )),
       ...c.state.leaves.where((l) => l.person == 'Anu')
           .map((l) => SectionCard(title: l.date,
-              child: Text('${l.reason} — ${l.status}'))),
+              child: Text('${l.reason} â€” ${l.status}'))),
     ]),
   };
 
@@ -808,7 +808,7 @@ Map<String, Map<String, PageBuilder>> rolePages() {
           label: Text('${l.person} leave, ${_ddmmyyyy(l.date)}'),
           trailing: l.status == 'Pending'
               ? ActionButton(label: 'Approve',
-                  onPressed: () => c.run(c.api.leaveDecision(l.id, 'Approved')))
+                  onPressed: () => c.run(() => c.api.leaveDecision(l.id, 'Approved')))
               : Text(l.status, style: const TextStyle(color: kOk)),
         )).toList(),
       )),
@@ -831,7 +831,7 @@ Map<String, Map<String, PageBuilder>> rolePages() {
       SectionCard(title: 'Waiting for HOD', child: RowLine(
         label: const Text('Meena leave, first step'),
         trailing: ActionButton(label: 'Approve',
-            onPressed: () => c.run(c.api.leaveDecision('L1', 'Approved'))),
+            onPressed: () => c.run(() => c.api.leaveDecision('L1', 'Approved'))),
       )),
     ]),
   };
@@ -842,7 +842,7 @@ Map<String, Map<String, PageBuilder>> rolePages() {
     'Counter': (context, c) => ListView(padding: const EdgeInsets.all(14), children: [
       SectionCard(title: 'Counter payment', child: PromptInput(
         hint: 'Cash or challan reference', buttonLabel: 'Record offline payment',
-        onSubmit: (r) => c.run(c.api.payFees('S1'), 'Recorded $r')),
+        onSubmit: (r) => c.run(() => c.api.payFees('S1'), 'Recorded $r')),
       ),
     ]),
   };
@@ -874,7 +874,7 @@ Map<String, Map<String, PageBuilder>> rolePages() {
             trailing: const Text('Created', style: TextStyle(color: kOk))),
         const SizedBox(height: 8),
         ActionButton(label: 'Reset sample school',
-            onPressed: () => c.run(c.api.reset(), 'Sample school restored')),
+            onPressed: () => c.run(() => c.api.reset(), 'Sample school restored')),
       ])),
     ]),
     'Roles': (context, c) => ListView(padding: const EdgeInsets.all(14), children: [

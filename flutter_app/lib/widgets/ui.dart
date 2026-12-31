@@ -196,12 +196,14 @@ class RingStat extends StatelessWidget {
           child: Stack(
             alignment: Alignment.center,
             children: [
-              CircularProgressIndicator(
-                value: v / 100,
-                startAngle: -1.5708,
-                strokeWidth: 10,
-                backgroundColor: kLine,
-                color: color,
+              Transform.rotate(
+                angle: -1.5708,
+                child: CircularProgressIndicator(
+                  value: v / 100,
+                  strokeWidth: 10,
+                  backgroundColor: kLine,
+                  color: color,
+                ),
               ),
               Text('$v%', style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 17, color: kInk)),
             ],
