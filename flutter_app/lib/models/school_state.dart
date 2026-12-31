@@ -100,6 +100,10 @@ class SchoolState {
   Map<String, dynamic> org;
   Map<String, String> periodAttendance;
   Map<String, dynamic> stats;
+  Map<String, dynamic> flags;
+  String storageType;
+  String supabaseStorage;
+  String storageBucket;
 
   SchoolState({
     required this.roles,
@@ -129,6 +133,10 @@ class SchoolState {
     required this.org,
     required this.periodAttendance,
     required this.stats,
+    this.flags = const {},
+    this.storageType = '',
+    this.supabaseStorage = '',
+    this.storageBucket = '',
   });
 
   static String _str(Map<String, dynamic> j, String key, [String fallback = '']) =>
@@ -178,6 +186,10 @@ class SchoolState {
           (j['periodAttendance'] as Map? ?? {}).map((k, v) => MapEntry(k.toString(), v.toString())),
         ),
         stats: Map<String, dynamic>.from(j['stats'] as Map? ?? {}),
+        flags: Map<String, dynamic>.from(j['flags'] as Map? ?? {}),
+        storageType: _str((j['storage'] as Map? ?? {}).cast<String,dynamic>(), 'type', ''),
+        supabaseStorage: _str((j['storage'] as Map? ?? {}).cast<String,dynamic>(), 'supabaseStorage', ''),
+        storageBucket: _str((j['storage'] as Map? ?? {}).cast<String,dynamic>(), 'bucket', ''),
       );
 
   factory SchoolState.fromRawJson(String body) =>
@@ -204,6 +216,15 @@ class SchoolState {
         (m) => '${m[1]},',
       );
 
+  bool flag(String key) => flags[key] == true;
+  int flagInt(String key, [int fallback = 0]) =>
+      flags[key] == null ? fallback : (flags[key] as num).toInt();
+  String flagStr(String key, [String fallback = '']) =>
+      flags[key] == null ? fallback : flags[key].toString();
+
   bool get hasSampleData =>
       school == 'Green Valley School' && academicYear == '2026-27';
 }
+
+
+

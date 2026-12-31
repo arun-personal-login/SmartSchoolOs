@@ -7,7 +7,7 @@ public class Student {
     private String name;
     private boolean present;
     private int due;
-    private List<Integer> marks; // Fractions, Decimals, Geometry, Algebra
+    private List<Integer> marks;
 
     public Student() {}
     public Student(String id, String name, boolean present, int due, List<Integer> marks) {

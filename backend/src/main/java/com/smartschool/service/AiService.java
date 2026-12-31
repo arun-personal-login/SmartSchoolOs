@@ -46,7 +46,7 @@ public class AiService {
     private String buildPrompt(AiRequest req) {
         String kind = req.getKind() == null ? "notice" : req.getKind();
         String facts = req.getPrompt() == null ? "" : req.getPrompt().trim();
-        String lang = "Tamil".equalsIgnoreCase(req.getLanguage()) ? "Tamil" : "English";
+        String lang = isTamil(req.getLanguage()) ? "Tamil" : "English";
         String instruction = switch (kind) {
             case "remark" -> "Write a short, warm, factual teacher remark for a student's report card. Do not invent marks or events.";
             case "remedial" -> "Write a brief, practical remedial practice plan for the given weak topics (15 minutes per topic per day).";
@@ -86,12 +86,16 @@ public class AiService {
         return node.isMissingNode() ? null : node.asText().trim();
     }
 
+    private static boolean isTamil(String lang) {
+        return "Tamil".equalsIgnoreCase(lang) || "தமிழ்".equals(lang);
+    }
+
     /** Deterministic offline generator: free, private, no API key required. */
     public String offlineDraft(AiRequest req) {
         String kind = req.getKind() == null ? "notice" : req.getKind();
         String facts = req.getPrompt() == null ? "" : req.getPrompt().trim();
         if (facts.isEmpty()) facts = "school activities";
-        boolean tamil = "Tamil".equalsIgnoreCase(req.getLanguage());
+        boolean tamil = isTamil(req.getLanguage());
         return switch (kind) {
             case "remark" -> tamil
                     ? "நிலையான முயற்சி காணப்படுகிறது. " + facts + ". தொடர்ந்து பயிற்சி செய்ய வேண்டும்."

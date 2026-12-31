@@ -2,12 +2,20 @@ package com.smartschool.controller;
 
 import com.smartschool.model.AiRequest;
 import com.smartschool.service.StoreService;
+import org.springframework.core.io.FileSystemResource;
+import org.springframework.core.io.Resource;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import jakarta.servlet.http.HttpServletRequest;
+
+import java.nio.file.Files;
 import java.util.List;
 import java.util.Map;
 import java.util.NoSuchElementException;
+import java.util.Set;
 
 @RestController
 @RequestMapping("/api")
@@ -22,20 +30,30 @@ public class SchoolController {
     @GetMapping("/bootstrap")
     public Map<String, Object> bootstrap() { return store.snapshot(); }
 
+    @GetMapping("/state")
+    public Map<String, Object> state() { return store.snapshot(); }
+
+    /** Download the Excel snapshot stored on the backend. */
+    @GetMapping("/storage/excel")
+    public ResponseEntity<Resource> downloadExcel() throws Exception {
+        var path = store.dataFile();
+        if (!Files.exists(path)) store.reset();
+        FileSystemResource resource = new FileSystemResource(path);
+        return ResponseEntity.ok()
+                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=smartschool.xlsx")
+                .contentType(MediaType.parseMediaType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"))
+                .contentLength(resource.contentLength())
+                .body(resource);
+    }
+
+    @GetMapping("/storage")
+    public Map<String, Object> storage() {
+        var path = store.dataFile();
+        return Map.of("type", "supabase-postgres+excel-snapshot", "file", path.toString(), "exists", Files.exists(path));
+    }
+
     @PostMapping("/reset")
     public Map<String, Object> reset() { store.reset(); return store.snapshot(); }
-
-    /** Demo OTP login; code 123456 matches the prototype. */
-    @PostMapping("/login")
-    public ResponseEntity<?> login(@RequestBody Map<String, String> body) {
-        String email = body.getOrDefault("email", "").trim();
-        String password = body.getOrDefault("password", "").trim();
-        if (email.isEmpty() || password.isEmpty())
-            return ResponseEntity.badRequest().body(Map.of("error", "Enter your email or phone and password"));
-        if (!"123456".equals(body.getOrDefault("otp", "").trim()))
-            return ResponseEntity.badRequest().body(Map.of("error", "Wrong code. Try again."));
-        return ResponseEntity.ok(Map.of("authenticated", true, "state", store.snapshot()));
-    }
 
     @PostMapping("/scope")
     public Map<String, Object> scope(@RequestBody Map<String, String> body) {
@@ -153,8 +171,136 @@ public class SchoolController {
         return Map.of("draft", store.draft(body));
     }
 
+    // ---------- Prototype parity actions ----------
+
+    private ResponseEntity<?> deny(HttpServletRequest request, String... roles) {
+        Object role = request.getAttribute("userRole");
+        return Set.of(roles).contains(role == null ? "" : role.toString())
+                ? null : ResponseEntity.status(403).body(Map.of("error", "Your role cannot perform this action"));
+    }
+
+    @PostMapping("/flags")
+    public ResponseEntity<?> setFlag(HttpServletRequest request, @RequestBody Map<String, Object> body) {
+        String key = String.valueOf(body.getOrDefault("key", ""));
+        if (Set.of("roleUpdate", "mfa", "subscriptionActive").contains(key)) {
+            ResponseEntity<?> d = deny(request, "Super Admin");
+            if (d != null) return d;
+        }
+        return ResponseEntity.ok(store.setFlag(key, body.get("value")));
+    }
+
+    @PostMapping("/org")
+    public ResponseEntity<?> updateOrg(HttpServletRequest request, @RequestBody Map<String, Object> body) {
+        ResponseEntity<?> d = deny(request, "Admin", "Super Admin", "Principal");
+        if (d != null) return d;
+        try {
+            return ResponseEntity.ok(store.updateOrg(body));
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
+        }
+    }
+
+    @PostMapping("/exams/setup")
+    public ResponseEntity<?> examSetup(HttpServletRequest request, @RequestBody Map<String, Integer> body) {
+        ResponseEntity<?> d = deny(request, "Teacher", "Admin", "Principal", "Super Admin");
+        if (d != null) return d;
+        try {
+            return ResponseEntity.ok(store.setupExam(body.get("maxMarks"), body.get("weightage")));
+        } catch (IllegalArgumentException | IllegalStateException e) {
+            return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
+        }
+    }
+
+    @PostMapping("/exams/import")
+    public ResponseEntity<?> examImport(HttpServletRequest request, @RequestBody Map<String, String> body) {
+        ResponseEntity<?> d = deny(request, "Teacher", "Admin", "Principal", "Super Admin");
+        if (d != null) return d;
+        try {
+            return ResponseEntity.ok(store.importMarks(body.get("csv")));
+        } catch (IllegalArgumentException | IllegalStateException e) {
+            return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
+        }
+    }
+
+    @PostMapping("/exams/grace")
+    public ResponseEntity<?> examGrace(HttpServletRequest request, @RequestBody Map<String, String> body) {
+        ResponseEntity<?> d = deny(request, "Teacher", "Admin", "Principal", "Super Admin");
+        if (d != null) return d;
+        try {
+            return ResponseEntity.ok(store.graceMarks(body.get("reason"), body.get("studentName")));
+        } catch (IllegalArgumentException | IllegalStateException e) {
+            return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
+        }
+    }
+
+    @PostMapping("/exams/lock")
+    public ResponseEntity<?> examLock(HttpServletRequest request) {
+        ResponseEntity<?> d = deny(request, "Teacher", "Admin", "Principal", "Super Admin");
+        if (d != null) return d;
+        return ResponseEntity.ok(store.lockMarks());
+    }
+
+    @PostMapping("/library/issue")
+    public Map<String, Object> libraryIssue(@RequestBody(required = false) Map<String, String> body) {
+        return store.issueLibrary(body == null ? "" : body.get("item"));
+    }
+
+    @PostMapping("/library/return")
+    public Map<String, Object> libraryReturn(@RequestBody(required = false) Map<String, String> body) {
+        return store.returnLibrary(body == null ? "" : body.get("item"));
+    }
+
+    @PostMapping("/circulars/read")
+    public Map<String, Object> readCircular() { return store.readCircular(); }
+
+    @PostMapping("/counter/payment")
+    public ResponseEntity<?> counterPayment(HttpServletRequest request, @RequestBody Map<String, String> body) {
+        ResponseEntity<?> d = deny(request, "Admin", "Accountant", "Super Admin");
+        if (d != null) return d;
+        try {
+            return ResponseEntity.ok(store.counterPayment(body.get("reference")));
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
+        }
+    }
+
+    @PostMapping("/fee-structure")
+    public ResponseEntity<?> feeStructure(HttpServletRequest request, @RequestBody Map<String, Boolean> body) {
+        ResponseEntity<?> d = deny(request, "Admin", "Accountant", "Super Admin");
+        if (d != null) return d;
+        return ResponseEntity.ok(store.setFeeStructure(body.get("scholarship"), body.get("lateFee")));
+    }
+
+    @PostMapping("/periods/all-present")
+    public ResponseEntity<?> allPresent(HttpServletRequest request) {
+        ResponseEntity<?> d = deny(request, "Teacher", "Admin", "Super Admin");
+        if (d != null) return d;
+        return ResponseEntity.ok(store.markAllPresent());
+    }
+
+    @PostMapping("/announcement")
+    public ResponseEntity<?> announcement(HttpServletRequest request, @RequestBody Map<String, String> body) {
+        ResponseEntity<?> d = deny(request, "Admin", "Principal", "Super Admin");
+        if (d != null) return d;
+        try {
+            return ResponseEntity.ok(store.sendAnnouncement(body.get("text")));
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
+        }
+    }
+
+    @PostMapping("/meetings/book")
+    public Map<String, Object> bookMeeting(@RequestBody(required = false) Map<String, String> body) {
+        return store.bookMeeting(body == null ? "" : body.get("slot"));
+    }
+
     @ExceptionHandler(NoSuchElementException.class)
     public ResponseEntity<?> missing(NoSuchElementException e) {
         return ResponseEntity.status(404).body(Map.of("error", e.getMessage()));
+    }
+
+    @ExceptionHandler({IllegalArgumentException.class, IllegalStateException.class})
+    public ResponseEntity<?> bad(RuntimeException e) {
+        return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
     }
 }

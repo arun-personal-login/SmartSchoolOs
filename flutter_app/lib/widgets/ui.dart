@@ -35,7 +35,8 @@ class SectionCard extends StatelessWidget {
   final String title;
   final Widget child;
   final Color? accent;
-  const SectionCard({super.key, required this.title, required this.child, this.accent});
+  final IconData? icon;
+  const SectionCard({super.key, required this.title, required this.child, this.accent, this.icon});
 
   @override
   Widget build(BuildContext context) {
@@ -55,7 +56,14 @@ class SectionCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(title, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: kInk)),
+          Row(children: [
+            if (icon != null) ...[
+              Icon(icon, size: 20, color: c),
+              const SizedBox(width: 8),
+            ],
+            Expanded(child: Text(title,
+                style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: c.withOpacity(0.85)))),
+          ]),
           const SizedBox(height: 10),
           child,
         ],
@@ -310,45 +318,122 @@ class MenuGrid extends StatelessWidget {
   final List<(String label, IconData icon, VoidCallback onTap)> items;
   const MenuGrid({super.key, required this.items});
 
+  static const List<Color> accents = [
+    Color(0xFF6D28D9), Color(0xFF047857), Color(0xFFB45309), Color(0xFF1D4ED8),
+  ];
+
   @override
-  Widget build(BuildContext context) {
-    final c = Theme.of(context).colorScheme.primary;
-    return GridView.builder(
-      shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
-      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-          crossAxisCount: 2, childAspectRatio: 2.4, mainAxisSpacing: 8, crossAxisSpacing: 8),
-      itemCount: items.length,
-      itemBuilder: (context, i) {
-        final it = items[i];
-        return InkWell(
-          onTap: it.$3,
-          borderRadius: BorderRadius.circular(16),
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-            decoration: BoxDecoration(
-              color: c.withOpacity(0.08),
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: kLine),
+  Widget build(BuildContext context) => Column(
+        children: List.generate(items.length, (i) {
+          final it = items[i];
+          final a = accents[i % accents.length];
+          return Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: InkWell(
+              onTap: it.$3,
+              borderRadius: BorderRadius.circular(999),
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                decoration: BoxDecoration(
+                  color: kBg,
+                  borderRadius: BorderRadius.circular(999),
+                  border: Border.all(color: kLine, width: 1.5),
+                ),
+                child: Row(children: [
+                  CircleAvatar(backgroundColor: a, radius: 19,
+                      child: Icon(it.$2, color: Colors.white, size: 21)),
+                  const SizedBox(width: 14),
+                  Expanded(child: Text(it.$1,
+                      style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15, color: kInk))),
+                  Icon(Icons.chevron_right, color: a, size: 22),
+                ]),
+              ),
             ),
-            child: Row(children: [
-              CircleAvatar(backgroundColor: c, radius: 17, child: Icon(it.$2, color: Colors.white, size: 19)),
-              const SizedBox(width: 10),
-              Expanded(child: Text(it.$1, style: const TextStyle(fontWeight: FontWeight.w700, color: kInk))),
-              const Icon(Icons.chevron_right, color: kMuted),
-            ]),
+          );
+        }),
+      );
+}
+
+/// Illustration banner matching the prototype's `.pic` header on every page.
+class HeroBanner extends StatelessWidget {
+  final String title;
+  final String? subtitle;
+  final IconData icon;
+  final Color hue;
+  final Color hue2;
+  final List<Widget> actions;
+  const HeroBanner({super.key, required this.title, this.subtitle, required this.icon,
+    required this.hue, required this.hue2, this.actions = const []});
+
+  @override
+  Widget build(BuildContext context) => Container(
+        height: 150,
+        width: double.infinity,
+        margin: const EdgeInsets.only(bottom: 14),
+        padding: const EdgeInsets.all(14),
+        clipBehavior: Clip.antiAlias,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(24),
+          gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [hue, hue2]),
+          boxShadow: [BoxShadow(color: kInk.withOpacity(0.2), blurRadius: 24, offset: const Offset(0, 10))],
+        ),
+        child: Stack(children: [
+          Positioned(right: -10, top: -20,
+            child: CircleAvatar(radius: 70, backgroundColor: Colors.white.withOpacity(0.12))),
+          Positioned(right: 50, bottom: -35,
+            child: CircleAvatar(radius: 55, backgroundColor: Colors.white.withOpacity(0.10))),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Icon(icon, size: 56, color: Colors.white.withOpacity(0.92)),
+              Wrap(spacing: 8, runSpacing: 6, crossAxisAlignment: WrapCrossAlignment.center, children: [
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                  decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(14)),
+                  child: Text(title, style: const TextStyle(fontWeight: FontWeight.w800, color: Color(0xFF17255A))),
+                ),
+                ...actions,
+              ]),
+              if (subtitle != null)
+                Text(subtitle!, style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w600)),
+            ],
           ),
-        );
-      },
-    );
-  }
+        ]),
+      );
+}
+
+/// Labelled input used across forms.
+class Field extends StatelessWidget {
+  final TextEditingController controller;
+  final String label;
+  final bool obscureText;
+  final TextInputType keyboardType;
+  final int maxLines;
+  const Field({super.key, required this.controller, required this.label, this.obscureText = false,
+    this.keyboardType = TextInputType.text, this.maxLines = 1});
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.only(bottom: 10),
+        child: TextField(
+          controller: controller,
+          obscureText: obscureText,
+          keyboardType: keyboardType,
+          maxLines: maxLines,
+          decoration: InputDecoration(labelText: label, isDense: true, border: const OutlineInputBorder()),
+        ),
+      );
 }
 
 class AiDraftBox extends StatefulWidget {
   final String kind;
   final String hint;
   final Future<String> Function(String prompt) onGenerate;
-  const AiDraftBox({super.key, required this.kind, required this.hint, required this.onGenerate});
+  final bool approved;
+  final VoidCallback? onApprove;
+  const AiDraftBox({super.key, required this.kind, required this.hint, required this.onGenerate,
+    this.approved = false, this.onApprove});
 
   @override
   State<AiDraftBox> createState() => _AiDraftBoxState();
@@ -398,6 +483,12 @@ class _AiDraftBoxState extends State<AiDraftBox> {
               const SizedBox(height: 6),
               Text(_draft!),
               const SizedBox(height: 8),
+              if (widget.onApprove != null) ...[
+                widget.approved
+                    ? const Text('Approved', style: TextStyle(color: kOk, fontWeight: FontWeight.w800))
+                    : PillButton(label: 'Approve', onPressed: widget.onApprove!),
+                const SizedBox(height: 8),
+              ],
               const Text('Powered by local Ollama / free-tier AI with offline fallback.',
                   style: TextStyle(fontSize: 11, color: kMuted)),
             ],

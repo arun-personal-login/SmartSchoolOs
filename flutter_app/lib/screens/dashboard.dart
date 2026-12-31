@@ -33,6 +33,7 @@ class DashboardScreen extends StatelessWidget {
     'Gate pass': Icons.confirmation_number, 'Schools': Icons.business,
     'Roles': Icons.admin_panel_settings,
     'AI notice': Icons.auto_awesome, 'AI remarks': Icons.auto_awesome,
+    'Profile': Icons.person,
     'Plans ': Icons.bar_chart,
   };
 
@@ -125,7 +126,7 @@ class DashboardScreen extends StatelessWidget {
             () => onOpen(p),
           )).toList()),
         ),
-        const Center(child: Text('Sample data, stored by the Java backend.',
+        const Center(child: Text('Stored in Supabase (Postgres + 1GB file storage).',
             style: TextStyle(fontSize: 11, color: kMuted))),
       ],
     );

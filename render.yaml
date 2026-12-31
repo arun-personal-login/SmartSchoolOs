@@ -7,6 +7,30 @@ services:
   repo: https://github.com/arun-personal-login/SmartSchoolOs
   plan: free
   envVars:
+  # Supabase Postgres (500MB free DB): users + small app_state JSON
+  - key: SPRING_DATASOURCE_URL
+    sync: false
+  - key: SPRING_DATASOURCE_USERNAME
+    sync: false
+  - key: SPRING_DATASOURCE_PASSWORD
+    sync: false
+  # Supabase Storage (1GB free file storage): Excel snapshot smartschool.xlsx
+  - key: SUPABASE_URL
+    sync: false
+  - key: SUPABASE_SERVICE_KEY
+    sync: false
+  - key: SUPABASE_STORAGE_BUCKET
+    sync: false
+  # Auth / JWT (change APP_JWT_SECRET and APP_ADMIN_PASSWORD before going live)
+  - key: APP_JWT_SECRET
+    sync: false
+  - key: APP_ADMIN_EMAIL
+    sync: false
+  - key: APP_ADMIN_PASSWORD
+    sync: false
+  - key: APP_ADMIN_NAME
+    sync: false
+  # Free AI (Groq OpenAI-compatible or Ollama)
   - key: AI_API_KEY
     sync: false
   - key: AI_MODEL

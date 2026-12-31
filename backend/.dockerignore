@@ -1,4 +1,6 @@
 target/
+data/
+*.xlsx
 .git/
 *.md
 *.iml
