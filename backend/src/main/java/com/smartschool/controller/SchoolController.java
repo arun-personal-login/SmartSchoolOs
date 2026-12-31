@@ -7,6 +7,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 import java.util.Map;
+import java.util.NoSuchElementException;
 
 @RestController
 @RequestMapping("/api")
@@ -119,7 +120,7 @@ public class SchoolController {
     @PostMapping("/admissions")
     public ResponseEntity<?> admit(@RequestBody Map<String, Object> body) {
         try {
-            return ResponseEntity.ok(store.admit(String.valueOf(body.get("name", "")),
+            return ResponseEntity.ok(store.admit(String.valueOf(body.getOrDefault("name", "")),
                     Integer.parseInt(String.valueOf(body.getOrDefault("stage", 0)))));
         } catch (IllegalArgumentException e) {
             return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
@@ -139,7 +140,7 @@ public class SchoolController {
 
     @PostMapping("/language")
     public Map<String, Object> language(@RequestBody Map<String, String> body) {
-        return store.setLanguage(body.get("language"));
+        return store.setLanguage(body.getOrDefault("language", "English"));
     }
 
     @PostMapping("/ask")
