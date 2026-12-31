@@ -130,7 +130,7 @@ Widget _circularsCard(AppController c) {
         label: 'Mark as read',
         done: read,
         doneLabel: 'Read',
-        onPressed: () => c.run(Future.value(c.state), 'Circular read'),
+        onPressed: () => c.run(() async => c.state, 'Circular read'),
       ),
     ),
   );
@@ -221,8 +221,8 @@ Widget _ledgerCard(AppController c) {
           ActionButton(
             label: k.due > 0 ? 'Remind' : 'Receipt',
             onPressed: () => k.due > 0
-                ? c.run(Future.value(s), 'Reminder sent to ${k.name}')
-                : c.run(Future.value(s), 'Receipt INV-${k.id}, paid in full'),
+                ? c.run(() async => s, 'Reminder sent to ${k.name}')
+                : c.run(() async => s, 'Receipt INV-${k.id}, paid in full'),
           ),
         ]),
       )),
