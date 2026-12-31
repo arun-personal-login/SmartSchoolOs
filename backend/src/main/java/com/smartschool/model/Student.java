@@ -1,4 +1,4 @@
-﻿package com.smartschool.model;
+package com.smartschool.model;
 
 import java.util.List;
 

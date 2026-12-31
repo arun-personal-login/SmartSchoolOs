@@ -1,4 +1,4 @@
-﻿package com.smartschool.model;
+package com.smartschool.model;
 
 public class LeaveRequest {
     private String id;

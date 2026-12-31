@@ -1,4 +1,4 @@
-﻿package com.smartschool.model;
+package com.smartschool.model;
 
 public class AiRequest {
     private String kind; // notice | remark | remedial | summary
