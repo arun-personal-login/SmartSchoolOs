@@ -37,7 +37,7 @@ class _PromptInputState extends State<PromptInput> {
 Widget onceButton(AppController c, String key, String label, String doneLabel,
     [Future<SchoolState> Function()? action]) {
   return c.state.flag(key)
-      ? Text(doneLabel, style: const TextStyle(color: kOk, fontWeight: FontWeight.w800))
+      ? Text(doneLabel, style: TextStyle(color: kOk, fontWeight: FontWeight.w800))
       : ActionButton(label: label,
           onPressed: () => c.run(action ?? (() => c.api.setFlag(key)), doneLabel));
 }
@@ -111,21 +111,21 @@ String _ddmmyyyy(String iso) { final p = iso.split('-'); return p.length == 3 ? 
 String grade(double v) => v >= 45 ? 'A+' : v >= 40 ? 'A' : v >= 30 ? 'B' : v >= 20 ? 'C' : 'Needs support';
 
 Widget _notices(SchoolState s) => SectionCard(title: 'Notices', icon: Icons.campaign, child: s.notices.isEmpty
-  ? const Text('No notices yet.', style: TextStyle(color: kMuted))
+  ? Text('No notices yet.', style: TextStyle(color: kMuted))
   : Column(children: s.notices.map((n) => RowLine(label: Text(n))).toList()));
 Widget _alerts(SchoolState s) => SectionCard(title: 'Notifications', icon: Icons.notifications, child: s.alerts.isEmpty
-  ? const Text('No alerts yet.', style: TextStyle(color: kMuted))
+  ? Text('No alerts yet.', style: TextStyle(color: kMuted))
   : Column(children: s.alerts.map((a) => RowLine(label: Text(a))).toList()));
 Widget _audit(SchoolState s) => SectionCard(title: 'Audit log (read only)', icon: Icons.history, child: s.audit.isEmpty
-  ? const Text('No actions yet.', style: TextStyle(color: kMuted))
+  ? Text('No actions yet.', style: TextStyle(color: kMuted))
   : Column(children: s.audit.take(30).map((a) => RowLine(label: Text(a))).toList()));
 
 Widget _busCard(AppController c) {
   final s = c.state;
   return SectionCard(title: 'Route 1', icon: Icons.directions_bus, child: Column(children: [
     ...List.generate(s.stops.length, (i) => RowLine(label: Text(s.stops[i]),
-      trailing: i == s.busIndex ? const Text('Bus is here', style: TextStyle(fontWeight: FontWeight.w800, color: kOk))
-        : i < s.busIndex ? const Text('Passed', style: TextStyle(color: kMuted)) : null)),
+      trailing: i == s.busIndex ? Text('Bus is here', style: TextStyle(fontWeight: FontWeight.w800, color: kOk))
+        : i < s.busIndex ? Text('Passed', style: TextStyle(color: kMuted)) : null)),
     const SizedBox(height: 8),
     ActionButton(label: 'Move bus to next stop', onPressed: () => c.run(() => c.api.nextBus())),
   ]));
@@ -143,10 +143,10 @@ Widget _libraryCard(AppController c) {
   final s = c.state;
   return SectionCard(title: 'Library', icon: Icons.menu_book, child: Column(children: [
     RowLine(label: const Text('Science Atlas, available'), trailing: s.flag('libraryIssued')
-      ? const Text('Issued, due 13-01-2027', style: TextStyle(color: kOk, fontWeight: FontWeight.w800))
+      ? Text('Issued, due 13-01-2027', style: TextStyle(color: kOk, fontWeight: FontWeight.w800))
       : ActionButton(label: 'Issue', onPressed: () => c.run(() => c.api.libraryIssue('Science Atlas'), 'Issued'))),
     RowLine(label: const Text('Tamil Stories, 4 days late, fine Rs 8'), trailing: s.flag('libraryReturned')
-      ? const Text('Returned', style: TextStyle(color: kOk, fontWeight: FontWeight.w800))
+      ? Text('Returned', style: TextStyle(color: kOk, fontWeight: FontWeight.w800))
       : ActionButton(label: 'Return', onPressed: () => c.run(() => c.api.libraryReturn('Tamil Stories'), 'Returned'))),
   ]));
 }
@@ -164,19 +164,19 @@ Widget _homeworkCard(AppController c, String role) {
       hint: 'Title, e.g. Fractions sheet', buttonLabel: 'Assign',
       onSubmit: (title) async { await c.run(() => c.api.assignHomework(title, '09-01-2027'), 'Homework assigned'); })),
     SectionCard(title: 'Homework', icon: Icons.assignment, child: s.homework.isEmpty
-      ? const Text('No homework.', style: TextStyle(color: kMuted))
+      ? Text('No homework.', style: TextStyle(color: kMuted))
       : Column(children: s.homework.map((h) => RowLine(
       label: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text(h.title, style: const TextStyle(fontWeight: FontWeight.w700)),
-        Text('Due ${h.dueDate}', style: const TextStyle(fontSize: 12, color: kMuted)),
+        Text('Due ${h.dueDate}', style: TextStyle(fontSize: 12, color: kMuted)),
       ]),
       trailing: role == 'Teacher'
         ? (h.submitted ? (h.grade.isNotEmpty
-            ? Text('Graded ${h.grade}', style: const TextStyle(color: kOk))
+            ? Text('Graded ${h.grade}', style: TextStyle(color: kOk))
             : SizedBox(width: 180, child: PromptInput(hint: 'Grade', buttonLabel: 'Save grade',
                 onSubmit: (g) => c.run(() => c.api.gradeHomework(h.id, g), 'Grade saved'))))
-            : const Text('Awaiting', style: TextStyle(color: kMuted)))
-        : (h.submitted ? Text('Submitted ${h.grade}', style: const TextStyle(color: kOk))
+            : Text('Awaiting', style: TextStyle(color: kMuted)))
+        : (h.submitted ? Text('Submitted ${h.grade}', style: TextStyle(color: kOk))
             : ActionButton(label: 'Submit', onPressed: () => c.run(() => c.api.submitHomework(h.id), 'Submitted'))),
     )).toList())),
   ]);
@@ -250,7 +250,7 @@ class _LedgerCardState extends State<_LedgerCard> {
                 () => widget.c.api.setFlag('rem${r.$1}', true)),
           ]),
         )),
-        if (matched.isEmpty) const Text('No invoices match.', style: TextStyle(color: kMuted)),
+        if (matched.isEmpty) Text('No invoices match.', style: TextStyle(color: kMuted)),
         const SizedBox(height: 8),
         Wrap(spacing: 8, runSpacing: 8, children: [
           onceButton(widget.c, 'bulk', 'Send all reminders', 'All reminders sent'),
@@ -286,8 +286,8 @@ Widget _orgTree(SchoolState s, {int? onlyHod}) {
       return Padding(padding: const EdgeInsets.symmetric(vertical: 8), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text(entry.value['name'].toString(), style: const TextStyle(fontWeight: FontWeight.w800)),
         ...classes.map((ce) => Text('Class ${ce.key}: ${pupils.where((p) => p['class'] == ce.key).map((p) => p['name']).join(', ')}',
-            style: const TextStyle(fontSize: 12, color: kMuted))),
-        if (classes.isEmpty) const Text('No class assigned', style: TextStyle(fontSize: 12, color: kMuted)),
+            style: TextStyle(fontSize: 12, color: kMuted))),
+        if (classes.isEmpty) Text('No class assigned', style: TextStyle(fontSize: 12, color: kMuted)),
       ]));
     }).toList()));
   }));
@@ -299,7 +299,7 @@ Widget _myClassesCard(SchoolState s) {
   final pupils = (s.org['students'] as List? ?? []).map((e) => Map<String, dynamic>.from(e as Map)).toList();
   final mine = classTeachers.entries.where((e) => e.value.toString() == '0').map((e) => e.key).toList();
   if (mine.isEmpty) return SectionCard(title: 'My classes', icon: Icons.class_,
-    child: const Text('No class assigned yet.', style: TextStyle(color: kMuted)));
+    child: Text('No class assigned yet.', style: TextStyle(color: kMuted)));
   return Column(children: mine.map((c) => SectionCard(
     title: 'Class $c (class teacher: ${teachers.isNotEmpty ? teachers[0]['name'] : ''})',
     icon: Icons.class_,
@@ -372,13 +372,13 @@ class _OrgManagerState extends State<OrgManager> {
             IconButton(icon: const Icon(Icons.edit, size: 18), onPressed: () => _rename(context, 'Rename HOD', hods[i], (v) {
               final org = _copy(); final list = List<String>.from(hods); list[i] = v; org['hods'] = list; _save(org);
             })),
-            IconButton(icon: const Icon(Icons.delete, size: 18, color: kBad), onPressed: () {
+            IconButton(icon: Icon(Icons.delete, size: 18, color: kBad), onPressed: () {
               if (teachers.any((t) => t['hod'].toString() == '$i')) {
                 widget.c.notify('Move this HOD\'s teachers first'); return;
               }
               final org = _copy(); final list = List<String>.from(hods);
               list.removeAt(i); org['hods'] = list;
-              org['teachers'] = teachers.map((t) => {
+              org['teachers'] = teachers.map((t) {
                 final m = Map<String, dynamic>.from(t);
                 final h = int.tryParse('${m['hod']}') ?? 0;
                 if (h > i) m['hod'] = h - 1;
@@ -412,7 +412,7 @@ class _OrgManagerState extends State<OrgManager> {
                 final org = _copy(); final list = teachers.map((m) => Map<String, dynamic>.from(m)).toList();
                 list[i]['hod'] = v; org['teachers'] = list; _save(org); },
             ),
-            IconButton(icon: const Icon(Icons.delete, size: 18, color: kBad), onPressed: () {
+            IconButton(icon: Icon(Icons.delete, size: 18, color: kBad), onPressed: () {
               final org = _copy(); org['classTeachers'] = classTeachers.map((k, v) =>
                   MapEntry(k, v.toString() == '$i' ? '' : (int.tryParse('$v') != null && int.parse('$v') > i
                       ? '${int.parse('$v') - 1}' : v)));
@@ -453,7 +453,7 @@ class _OrgManagerState extends State<OrgManager> {
           final org = _copy(); final map = Map<String, dynamic>.from(classTeachers); map[v] = '';
           org['classTeachers'] = map; _save(org); _class.clear();
         })),
-        const Text('A teacher can hold up to 2 classes.', style: TextStyle(fontSize: 11, color: kMuted)),
+        Text('A teacher can hold up to 2 classes.', style: TextStyle(fontSize: 11, color: kMuted)),
       ])),
       SectionCard(title: 'Students', icon: Icons.school, child: Column(children: [
         ...List.generate(pupils.length, (i) => RowLine(
@@ -475,7 +475,7 @@ class _OrgManagerState extends State<OrgManager> {
                 final org = _copy(); final list = pupils.map((m) => Map<String, dynamic>.from(m)).toList();
                 list[i]['class'] = v; org['students'] = list; _save(org); },
             ),
-            IconButton(icon: const Icon(Icons.delete, size: 18, color: kBad), onPressed: () {
+            IconButton(icon: Icon(Icons.delete, size: 18, color: kBad), onPressed: () {
               final org = _copy(); org['students'] = pupils.asMap().entries.where((e) => e.key != i)
                   .map((e) => e.value).toList(); _save(org);
             }),
@@ -542,7 +542,7 @@ class _PeriodsCardState extends State<_PeriodsCard> {
               border: Border.all(color: s.periodAttendance[k.id] == code ? Colors.amber : kLine,
                   width: s.periodAttendance[k.id] == code ? 3 : 1)),
             child: Text(code, style: const TextStyle(fontWeight: FontWeight.w700))))).toList()))),
-        const Text('P present, A absent, L late, H half day', style: TextStyle(fontSize: 11, color: kMuted)),
+        Text('P present, A absent, L late, H half day', style: TextStyle(fontSize: 11, color: kMuted)),
       ])),
       SectionCard(title: 'Approvals and logs', icon: Icons.approval, child: Column(children: [
         RowLine(label: const Text('Anu leave, 04-01-2027: class teacher'),
@@ -590,7 +590,7 @@ class _MarksCardState extends State<_MarksCard> {
               int.tryParse(_weightage.text.trim()) ?? wt), 'Exam setup saved'))),
         const SizedBox(height: 8),
         Text('Max $max, weightage $wt%, percentage grading. ${locked ? 'Locked' : 'Version ${s.flagInt('examVersion', 1)}'}',
-            style: const TextStyle(fontSize: 12, color: kMuted)),
+            style: TextStyle(fontSize: 12, color: kMuted)),
       ])),
       SectionCard(title: 'Marks', icon: Icons.score, child: Column(children: [
         ...List.generate(s.students.length, (i) => RowLine(
@@ -614,7 +614,7 @@ class _MarksCardState extends State<_MarksCard> {
         ? Column(children: List.generate(s.students.length, (i) => RowLine(
             label: Text(s.students[i].name),
             trailing: Text('${max == 0 ? 0 : (100 * (i < s.examMarks.length ? s.examMarks[i] : 0) / max).round()}%'))))
-        : const Text('Lock the mark sheet first.', style: TextStyle(color: kMuted))),
+        : Text('Lock the mark sheet first.', style: TextStyle(color: kMuted))),
     ]);
   }
 }
@@ -626,8 +626,8 @@ Map<String, Map<String, PageBuilder>> rolePages() {
     SectionCard(title: 'My profile', icon: Icons.person, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Text(c.api.currentUser?.name ?? '', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
       const SizedBox(height: 4),
-      Text(c.api.currentUser?.email ?? '', style: const TextStyle(color: kMuted)),
-      Text('Role: ${c.api.currentUser?.role ?? ''}', style: const TextStyle(color: kMuted)),
+      Text(c.api.currentUser?.email ?? '', style: TextStyle(color: kMuted)),
+      Text('Role: ${c.api.currentUser?.role ?? ''}', style: TextStyle(color: kMuted)),
       const SizedBox(height: 12),
       const Text('Change password', style: TextStyle(fontWeight: FontWeight.w800)),
       const SizedBox(height: 8),
@@ -635,7 +635,7 @@ Map<String, Map<String, PageBuilder>> rolePages() {
     ])),
     SectionCard(title: 'Storage', icon: Icons.cloud,
       child: Text('Backend: ${c.state.storageType}\nSupabase Storage: ${c.state.supabaseStorage} (bucket: ${c.state.storageBucket})',
-          style: const TextStyle(color: kMuted))),
+          style: TextStyle(color: kMuted))),
   ]);
   PageBuilder usersPage = (context, c) => UserManagementScreen(c: c);
 
@@ -651,7 +651,7 @@ Map<String, Map<String, PageBuilder>> rolePages() {
           .map((k) => RowLine(label: Text(k.name, style: const TextStyle(fontWeight: FontWeight.w700)),
             trailing: Text([if (s.weakTopics(k).isNotEmpty) 'weak in ${s.weakTopics(k).join(', ')}',
               if (!k.present) 'absent', if (k.due > 0) 'fees due'].join('; '),
-              textAlign: TextAlign.right, style: const TextStyle(fontSize: 12, color: kMuted)))).toList())),
+              textAlign: TextAlign.right, style: TextStyle(fontSize: 12, color: kMuted)))).toList())),
     ]); },
     'Fees': (context, c) => ListView(padding: const EdgeInsets.all(14), children: [
       SectionCard(title: 'Term fees', icon: Icons.payments, child: Column(children: c.state.students.map((k) =>
@@ -660,7 +660,7 @@ Map<String, Map<String, PageBuilder>> rolePages() {
             Text(s_inr(c.state, k.due), style: const TextStyle(fontWeight: FontWeight.w700)),
             const SizedBox(width: 8),
             ActionButton(label: 'Record payment', onPressed: () => c.run(() => c.api.payFees(k.id), 'Payment recorded'))])
-            : const Text('Paid', style: TextStyle(color: kOk, fontWeight: FontWeight.w800)))).toList()))]),
+            : Text('Paid', style: TextStyle(color: kOk, fontWeight: FontWeight.w800)))).toList()))]),
     'Staff': (context, c) => ListView(padding: const EdgeInsets.all(14), children: [
       SectionCard(title: 'Leave requests', icon: Icons.people, child: Column(children: c.state.leaves.map((l) =>
         RowLine(label: Text('${l.person}, ${_ddmmyyyy(l.date)}'),
@@ -690,9 +690,9 @@ Map<String, Map<String, PageBuilder>> rolePages() {
           final parts=c.state.applications[i].split('|');
           final stage=int.tryParse(parts.last)??0;
           return RowLine(label: Column(crossAxisAlignment: CrossAxisAlignment.start, children:[
-            Text(parts.first), Text(stages[stage.clamp(0,3)], style: const TextStyle(fontSize:11,color:kMuted))]),
+            Text(parts.first), Text(stages[stage.clamp(0,3)], style: TextStyle(fontSize:11,color:kMuted))]),
             trailing: stage<3 ? ActionButton(label:'Move to ${stages[stage+1]}',
-              onPressed:()=>c.run(()=>c.api.advanceAdmission(i))) : const Text('Done', style: TextStyle(color:kOk,fontWeight:FontWeight.w800)));
+              onPressed:()=>c.run(()=>c.api.advanceAdmission(i))) : Text('Done', style: TextStyle(color:kOk,fontWeight:FontWeight.w800)));
         }),
         const SizedBox(height:10),
         PromptInput(hint:'Child and class', buttonLabel:'Add enquiry', onSubmit:(v)=>c.run(()=>c.api.admit(v,0))) ]))]); },
@@ -704,7 +704,7 @@ Map<String, Map<String, PageBuilder>> rolePages() {
         RowLine(label: const Text('Invoice total'), trailing: Text(s.inr(s.studentsCount*s.price),
           style: const TextStyle(fontWeight: FontWeight.w800))),
         const SizedBox(height:8),
-        if (s.subscriptionActive) const Text('Demo subscription active.', style: TextStyle(color:kOk,fontWeight:FontWeight.w700))
+        if (s.subscriptionActive) Text('Demo subscription active.', style: TextStyle(color:kOk,fontWeight:FontWeight.w700))
         else ActionButton(label:'Start subscription (demo)', onPressed:()=>c.run(()=>c.api.subscribe()))]))]); },
     'Holiday': (context, c) => ListView(padding: const EdgeInsets.all(14), children:[
       SectionCard(title:'Declare a holiday', icon: Icons.event, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children:[
@@ -712,8 +712,8 @@ Map<String, Map<String, PageBuilder>> rolePages() {
           final parts=v.split('|'); if(parts.length!=3){ c.notify('Enter as: from|to|reason'); return; }
           await c.run(()=>c.api.declareHoliday(parts[0].trim(), parts[1].trim(), parts[2].trim()), 'Parents notified');
         }),
-        const SizedBox(height:8), const Text('Format: from date | to date | reason', style: TextStyle(fontSize:11,color:kMuted)),
-        ...c.state.notices.map((n)=>Padding(padding: const EdgeInsets.only(top:8), child: Text(n, style: const TextStyle(color:kOk))))]))]),
+        const SizedBox(height:8), Text('Format: from date | to date | reason', style: TextStyle(fontSize:11,color:kMuted)),
+        ...c.state.notices.map((n)=>Padding(padding: const EdgeInsets.only(top:8), child: Text(n, style: TextStyle(color:kOk))))]))]),
     'Lifecycle': (context, c) { final s = c.state; final due = s.anu?.due ?? 0;
       return ListView(padding: const EdgeInsets.all(14), children:[
         SectionCard(title:'Admission of Kavin', icon: Icons.account_tree, child: Column(children:[
@@ -723,7 +723,7 @@ Map<String, Map<String, PageBuilder>> rolePages() {
         ])),
         SectionCard(title:'Enrolment', icon: Icons.badge, child: s.flag('ver')
           ? RowLine(label: const Text('Roll number'), trailing: onceButton(c,'roll','Enrol','6A-014'))
-          : const Text('Verify the document first.', style: TextStyle(color:kMuted))),
+          : Text('Verify the document first.', style: TextStyle(color:kMuted))),
         SectionCard(title:'Student records', icon: Icons.school, child: Column(children:[
           RowLine(label: const Text('Link Anu and sibling Arun'), trailing: onceButton(c,'sib','Link','Linked')),
           RowLine(label: const Text('Promote Class 6 to 7'), trailing: onceButton(c,'pro','Promote','Promoted')),
@@ -731,7 +731,7 @@ Map<String, Map<String, PageBuilder>> rolePages() {
           RowLine(label: const Text('Archive Class 12 leavers'), trailing: onceButton(c,'alum','Archive','In alumni')),
         ])),
         SectionCard(title:'Transfer certificate, Anu', icon: Icons.description, child: due > 0
-          ? Text('Blocked: ${s.inr(due)} dues pending. Clear fees first.', style: const TextStyle(color:kBad,fontWeight:FontWeight.w700))
+          ? Text('Blocked: ${s.inr(due)} dues pending. Clear fees first.', style: TextStyle(color:kBad,fontWeight:FontWeight.w700))
           : onceButton(c,'tc','Generate TC','TC-001 generated')),
       ]); },
     'Academics': (context, c) => ListView(padding: const EdgeInsets.all(14), children:[
@@ -752,7 +752,7 @@ Map<String, Map<String, PageBuilder>> rolePages() {
         RowLine(label: const Text('Meena already teaches 6A in period 1'), trailing: const SizedBox.shrink()),
         if (c.state.flags.containsKey('ttSlot'))
           RowLine(label: Text('6B Monday period ${c.state.flags['ttSlot']}'),
-            trailing: const Text('Saved', style: TextStyle(color: kOk))),
+            trailing: Text('Saved', style: TextStyle(color: kOk))),
       ])),
       SectionCard(title:'Substitution', icon: Icons.swap_horiz, child: RowLine(
         label: const Text('Ravi absent, period 3'),
@@ -767,9 +767,9 @@ Map<String, Map<String, PageBuilder>> rolePages() {
           onSubmit:(v)=>c.run(()=>c.api.sendAnnouncement(v), 'Announcement sent')),
         if (s.flag('announcementSent')) ...[
           const SizedBox(height: 8),
-          const RowLine(label: Text('Push'), trailing: Text('4 of 4 delivered', style: TextStyle(color: kOk))),
+          RowLine(label: Text('Push'), trailing: Text('4 of 4 delivered', style: TextStyle(color: kOk))),
           const RowLine(label: Text('SMS'), trailing: Text('3 of 4, 1 failed')),
-          const RowLine(label: Text('WhatsApp'), trailing: Text('4 of 4 delivered', style: TextStyle(color: kOk))),
+          RowLine(label: Text('WhatsApp'), trailing: Text('4 of 4 delivered', style: TextStyle(color: kOk))),
           RowLine(label: const Text('Read receipts'),
             trailing: Text('${s.flag('circularRead') ? 1 : 0} of 4')),
         ],
@@ -819,7 +819,7 @@ Map<String, Map<String, PageBuilder>> rolePages() {
         RowLine(label: const Text('Salary'), trailing: Text(s.inr(30000))),
         RowLine(label: const Text('Deduction'), trailing: Text(s.inr(0))),
         RowLine(label: const Text('Net pay'), trailing: Text(s.inr(30000), style: const TextStyle(fontWeight: FontWeight.w800))),
-        const Text('One leave day a month is paid.', style: TextStyle(fontSize: 11, color: kMuted))])),
+        Text('One leave day a month is paid.', style: TextStyle(fontSize: 11, color: kMuted))])),
       _notices(s)]); },
     'Exams': (context, c) { final s=c.state; final max = s.flagInt('examMax', 50);
       return ListView(padding: const EdgeInsets.all(14), children:[
@@ -861,14 +861,14 @@ Map<String, Map<String, PageBuilder>> rolePages() {
       SectionCard(title:'At home', icon: Icons.auto_stories, child: s.remedialSent
         ? Column(children: weak.map((t)=>RowLine(label: Text(t),
             trailing: const Text('15 minutes'))).toList())
-        : const Text('Nothing yet. The teacher sends this after a test.', style: TextStyle(color:kMuted)))]); },
+        : Text('Nothing yet. The teacher sends this after a test.', style: TextStyle(color:kMuted)))]); },
     'Fees': (context, c) { final s = c.state; final k=s.anu;
       return ListView(padding: const EdgeInsets.all(14), children:[
       SectionCard(title:'Term fee', icon: Icons.payments, child: k==null || k.due==0
-        ? const Text('Paid. Demo receipt R-001.', style: TextStyle(color:kOk,fontWeight:FontWeight.w700))
+        ? Text('Paid. Demo receipt R-001.', style: TextStyle(color:kOk,fontWeight:FontWeight.w700))
         : s.flag('feeCheckout')
           ? Column(crossAxisAlignment: CrossAxisAlignment.start, children:[
-              const Text('Test checkout. No money moves.', style: TextStyle(color:kMuted)),
+              Text('Test checkout. No money moves.', style: TextStyle(color:kMuted)),
               const SizedBox(height: 8),
               Wrap(spacing: 8, children:[
                 ActionButton(label:'UPI', onPressed:()=>c.run(()=>c.api.payFees(k.id),'Fee payment received (demo)')),
@@ -880,7 +880,7 @@ Map<String, Map<String, PageBuilder>> rolePages() {
     'Report': (context, c) { final s=c.state; final k=s.anu; final max = s.flagInt('examMax', 50);
       return ListView(padding: const EdgeInsets.all(14), children:[
       SectionCard(title:"Anu's report card", icon: Icons.assessment, child: !s.examPublished || k==null
-        ? const Text('Not published yet.', style: TextStyle(color:kMuted))
+        ? Text('Not published yet.', style: TextStyle(color:kMuted))
         : Column(children:[
             RowLine(label: const Text('Unit test'),
               trailing: Text('${s.examMarks.first}/$max, grade ${grade(s.examMarks.first * max / 50.0)}')),
@@ -900,7 +900,7 @@ Map<String, Map<String, PageBuilder>> rolePages() {
         RowLine(label: const Text('09-01-2027, 10:20'), trailing: onceButton(c,'p2','Book','Booked',
           () => c.api.bookMeeting('09-01-2027, 10:20'))),
         if (s.flag('meetingBooked')) Padding(padding: const EdgeInsets.only(top:8),
-          child: Text('Booked: ${s.flagStr('meetingSlot')}', style: const TextStyle(color:kOk, fontSize:12))),
+          child: Text('Booked: ${s.flagStr('meetingSlot')}', style: TextStyle(color:kOk, fontSize:12))),
       ]))]); },
     'Ask school': (context, c) { String answer='Ask about the school circulars. Try: annual day'; String source='';
       return StatefulBuilder(builder:(context,setLocal)=>ListView(padding: const EdgeInsets.all(14), children:[
@@ -912,7 +912,7 @@ Map<String, Map<String, PageBuilder>> rolePages() {
         }),
         const SizedBox(height:10), Text(answer),
         if(source.isNotEmpty) ...[const SizedBox(height:8),
-          Text('Source: $source', style: const TextStyle(fontSize:11,color:kMuted))]]))])); },
+          Text('Source: $source', style: TextStyle(fontSize:11,color:kMuted))]]))])); },
     'Child leave': (context, c) => ListView(padding: const EdgeInsets.all(14), children:[
       SectionCard(title:'Request leave', icon: Icons.event_note, child: LeaveForm(c: c, person: 'Anu'))]),
   };
@@ -932,11 +932,11 @@ Map<String, Map<String, PageBuilder>> rolePages() {
       final due=s.students.where((k)=>k.due>0).length;
       return ListView(padding: const EdgeInsets.all(14), children:[
       SectionCard(title:'Executive brief', icon: Icons.insights, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children:[
-        const Text('AI Draft. Review before publishing.', style: TextStyle(fontWeight: FontWeight.w800, color:kOk)),
+        Text('AI Draft. Review before publishing.', style: TextStyle(fontWeight: FontWeight.w800, color:kOk)),
         const SizedBox(height:8),
         Text('${low.length} students need follow up: ${low.isEmpty?'none':low.join(', ')}. $due accounts have pending fees.'),
         const SizedBox(height:8),
-        const Text('Risk rules: absent, weak in 2 topics, fees due.', style: TextStyle(fontSize:11,color:kMuted))]))]); },
+        Text('Risk rules: absent, weak in 2 topics, fees due.', style: TextStyle(fontSize:11,color:kMuted))]))]); },
     'Approvals': (context, c) => ListView(padding: const EdgeInsets.all(14), children:[
       SectionCard(title:'Waiting for you', icon: Icons.approval, child: Column(children:[
         RowLine(label: const Text('Backdated attendance edit'),
@@ -982,7 +982,7 @@ Map<String, Map<String, PageBuilder>> rolePages() {
           onSubmit:(r)=>c.run(()=>c.api.counterPayment(r),'Recorded ${s.flagStr('offlinePaymentRef')}')),
         if (s.flags.containsKey('offlinePaymentRef'))
           Padding(padding: const EdgeInsets.only(top:8),
-            child: Text('Recorded ${s.flagStr('offlinePaymentRef')}', style: const TextStyle(color:kOk,fontWeight:FontWeight.w700))),
+            child: Text('Recorded ${s.flagStr('offlinePaymentRef')}', style: TextStyle(color:kOk,fontWeight:FontWeight.w700))),
       ])),
       SectionCard(title:'Adjustments', icon: Icons.tune, child: Column(children:[
         RowLine(label: const Text('Divya, balance'), trailing: onceButton(c,'waive','Waive','Waived')),

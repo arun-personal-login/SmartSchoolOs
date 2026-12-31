@@ -88,7 +88,7 @@ class _UserManagementScreenState extends State<UserManagementScreen> {
   Widget build(BuildContext context) {
     return ListView(padding: const EdgeInsets.all(14), children: [
       SectionCard(title: 'User management', child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        const Text('Manage real login accounts (stored in Supabase Postgres). Admin/Super Admin only.', style: TextStyle(color: kMuted)),
+        Text('Manage real login accounts (stored in Supabase Postgres). Admin/Super Admin only.', style: TextStyle(color: kMuted)),
         const SizedBox(height: 10),
         Wrap(spacing: 8, runSpacing: 8, children: [
           PillButton(label: 'Add user', onPressed: _create),
@@ -99,7 +99,7 @@ class _UserManagementScreenState extends State<UserManagementScreen> {
         future: _future,
         builder: (context, snap) {
           if (snap.connectionState == ConnectionState.waiting) return const Center(child: Padding(padding: EdgeInsets.all(24), child: CircularProgressIndicator()));
-          if (snap.hasError) return SectionCard(title: 'Users', child: Text('Could not load users: ${snap.error}', style: const TextStyle(color: kBad)));
+          if (snap.hasError) return SectionCard(title: 'Users', child: Text('Could not load users: ${snap.error}', style: TextStyle(color: kBad)));
           final users = snap.data ?? const <AuthUser>[];
           return SectionCard(title: 'Users (${users.length})', child: Column(children: users.map((u) => Padding(
             padding: const EdgeInsets.symmetric(vertical: 8),
@@ -108,10 +108,10 @@ class _UserManagementScreenState extends State<UserManagementScreen> {
               const SizedBox(width: 10),
               Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text(u.name, style: const TextStyle(fontWeight: FontWeight.w800)),
-                Text('${u.email} • ${u.role}${u.active ? '' : ' • disabled'}', style: const TextStyle(fontSize: 12, color: kMuted)),
+                Text('${u.email} • ${u.role}${u.active ? '' : ' • disabled'}', style: TextStyle(fontSize: 12, color: kMuted)),
               ])),
               IconButton(onPressed: ()=>_edit(u), icon: const Icon(Icons.edit_outlined)),
-              IconButton(onPressed: ()=>_delete(u), icon: const Icon(Icons.delete_outline, color: kBad)),
+              IconButton(onPressed: ()=>_delete(u), icon: Icon(Icons.delete_outline, color: kBad)),
             ]),
           )).toList()));
         },

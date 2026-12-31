@@ -1,11 +1,16 @@
 import 'package:flutter/material.dart';
 
-const Color kInk = Color(0xFF1B1F3B);
-const Color kMuted = Color(0xFF596080);
-const Color kLine = Color(0xFFE0E4F1);
-const Color kBg = Color(0xFFF5F6FB);
-const Color kOk = Color(0xFF107A4D);
-const Color kBad = Color(0xFFBD3128);
+/// Mirrors the prototype's light/dark CSS variables.
+bool appDark = false;
+
+Color get kInk => appDark ? const Color(0xFFF1F3FF) : const Color(0xFF1B1F3B);
+Color get kMuted => appDark ? const Color(0xFFABB2D4) : const Color(0xFF596080);
+Color get kLine => appDark ? const Color(0xFF323963) : const Color(0xFFE0E4F1);
+Color get kBg => appDark ? const Color(0xFF10132A) : const Color(0xFFF5F6FB);
+Color get kCard => appDark ? const Color(0xFF1B2040) : Colors.white;
+Color get kOk => appDark ? const Color(0xFF66DFA6) : const Color(0xFF107A4D);
+Color get kBad => appDark ? const Color(0xFFFF9A8D) : const Color(0xFFBD3128);
+Color get kOuterBg => appDark ? const Color(0xFF06080F) : const Color(0xFFE9ECF7);
 
 const Map<String, Color> kHue = {
   'Admin': Color(0xFF4F46E5),
@@ -45,7 +50,7 @@ class SectionCard extends StatelessWidget {
       width: double.infinity,
       margin: const EdgeInsets.only(bottom: 14),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: kCard,
         borderRadius: BorderRadius.circular(22),
         border: Border(top: BorderSide(color: c.withOpacity(0.7), width: 4)),
         boxShadow: [
@@ -114,7 +119,7 @@ class StatTile extends StatelessWidget {
                     color: Theme.of(context).colorScheme.primary)),
             const SizedBox(height: 3),
             Text(label, textAlign: TextAlign.center,
-                style: const TextStyle(fontSize: 11, color: kMuted)),
+                style: TextStyle(fontSize: 11, color: kMuted)),
           ],
         ),
       );
@@ -172,7 +177,7 @@ class ActionButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => done
-      ? Text(doneLabel, style: const TextStyle(color: kOk, fontWeight: FontWeight.w800))
+      ? Text(doneLabel, style: TextStyle(color: kOk, fontWeight: FontWeight.w800))
       : ElevatedButton(
           onPressed: onPressed,
           style: ElevatedButton.styleFrom(
@@ -213,13 +218,13 @@ class RingStat extends StatelessWidget {
                   color: color,
                 ),
               ),
-              Text('$v%', style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 17, color: kInk)),
+              Text('$v%', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 17, color: kInk)),
             ],
           ),
         ),
         const SizedBox(height: 6),
         Text(label, textAlign: TextAlign.center,
-            style: const TextStyle(fontSize: 11, color: kMuted)),
+            style: TextStyle(fontSize: 11, color: kMuted)),
       ],
     );
   }
@@ -259,7 +264,7 @@ class BarChartCard extends StatelessWidget {
                   ),
                   const SizedBox(height: 6),
                   Text(entry.$1, textAlign: TextAlign.center,
-                      style: const TextStyle(fontSize: 10, color: kMuted)),
+                      style: TextStyle(fontSize: 10, color: kMuted)),
                 ],
               ),
             );
@@ -344,7 +349,7 @@ class MenuGrid extends StatelessWidget {
                       child: Icon(it.$2, color: Colors.white, size: 21)),
                   const SizedBox(width: 14),
                   Expanded(child: Text(it.$1,
-                      style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15, color: kInk))),
+                      style: TextStyle(fontWeight: FontWeight.w800, fontSize: 15, color: kInk))),
                   Icon(Icons.chevron_right, color: a, size: 22),
                 ]),
               ),
@@ -474,22 +479,22 @@ class _AiDraftBoxState extends State<AiDraftBox> {
             PillButton(label: _busy ? 'Writing draft…' : 'Write draft', onPressed: _busy ? () {} : _generate),
             if (_error != null) Padding(
               padding: const EdgeInsets.only(top: 8),
-              child: Text(_error!, style: const TextStyle(color: kBad)),
+              child: Text(_error!, style: TextStyle(color: kBad)),
             ),
             if (_draft != null) ...[
               const SizedBox(height: 12),
-              const Text('AI Draft. Review before publishing.',
+              Text('AI Draft. Review before publishing.',
                   style: TextStyle(fontWeight: FontWeight.w800, color: kOk)),
               const SizedBox(height: 6),
               Text(_draft!),
               const SizedBox(height: 8),
               if (widget.onApprove != null) ...[
                 widget.approved
-                    ? const Text('Approved', style: TextStyle(color: kOk, fontWeight: FontWeight.w800))
+                    ? Text('Approved', style: TextStyle(color: kOk, fontWeight: FontWeight.w800))
                     : PillButton(label: 'Approve', onPressed: widget.onApprove!),
                 const SizedBox(height: 8),
               ],
-              const Text('Powered by local Ollama / free-tier AI with offline fallback.',
+              Text('Powered by local Ollama / free-tier AI with offline fallback.',
                   style: TextStyle(fontSize: 11, color: kMuted)),
             ],
           ],

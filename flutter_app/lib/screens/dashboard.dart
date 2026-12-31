@@ -126,7 +126,7 @@ class DashboardScreen extends StatelessWidget {
             () => onOpen(p),
           )).toList()),
         ),
-        const Center(child: Text('Stored in Supabase (Postgres + 1GB file storage).',
+        Center(child: Text('Stored in Supabase (Postgres + 1GB file storage).',
             style: TextStyle(fontSize: 11, color: kMuted))),
       ],
     );

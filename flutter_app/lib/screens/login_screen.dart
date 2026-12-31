@@ -44,7 +44,7 @@ class _LoginScreenState extends State<LoginScreen> {
   Widget build(BuildContext context) {
     final c = const Color(0xFF4F46E5);
     return Scaffold(
-      backgroundColor: kBg,
+      backgroundColor: kOuterBg,
       body: SafeArea(child: Center(child: SingleChildScrollView(
         padding: const EdgeInsets.all(20),
         child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 460), child: Column(
@@ -56,7 +56,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 borderRadius: BorderRadius.circular(16)),
                 child: const Icon(Icons.auto_stories, color: Colors.white)),
               const SizedBox(width: 12),
-              const Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text('SmartSchool OS', style: TextStyle(fontSize: 24, fontWeight: FontWeight.w800, color: kInk)),
                 Text('Sign in to your school workspace', style: TextStyle(color: kMuted)),
               ])),
@@ -79,7 +79,7 @@ class _LoginScreenState extends State<LoginScreen> {
               TextField(controller: _password, obscureText: true,
                 decoration: const InputDecoration(labelText: 'Password', border: OutlineInputBorder())),
               if (_error != null) Padding(padding: const EdgeInsets.only(top: 10),
-                child: Text(_error!, style: const TextStyle(color: kBad, fontWeight: FontWeight.w600))),
+                child: Text(_error!, style: TextStyle(color: kBad, fontWeight: FontWeight.w600))),
               const SizedBox(height: 14),
               SizedBox(width: double.infinity, child: ElevatedButton(
                 onPressed: _busy ? null : _submit,
@@ -92,7 +92,7 @@ class _LoginScreenState extends State<LoginScreen> {
               TextButton(onPressed: () => setState(() { _register = !_register; _error = null; }),
                 child: Text(_register ? 'Already have an account? Sign in' : 'New here? Create an account')),
               const SizedBox(height: 6),
-              const Text('Admin-managed accounts can also be created from User Management. Default seeded admin: admin@smartschool.local / Admin@123 (change after first login).',
+              Text('Admin-managed accounts can also be created from User Management. Default seeded admin: admin@smartschool.local / Admin@123 (change after first login).',
                 style: TextStyle(fontSize: 11, color: kMuted), textAlign: TextAlign.center),
             ])),
           ],

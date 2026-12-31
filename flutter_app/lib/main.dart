@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'models/school_state.dart';
 import 'screens/app_controller.dart';
 import 'screens/dashboard.dart';
@@ -45,6 +46,7 @@ class _ShellState extends State<Shell> {
   Timer? _poll;
   bool _loading = true;
   bool _signedIn = false;
+  bool _dark = false;
   String? _bootError;
   String _role = 'Admin';
   String? _page; // null = dashboard
@@ -55,9 +57,18 @@ class _ShellState extends State<Shell> {
     _boot();
   }
 
+  Future<void> _toggleTheme() async {
+    setState(() { _dark = !_dark; appDark = _dark; });
+    final p = await SharedPreferences.getInstance();
+    await p.setBool('theme_dark', _dark);
+  }
+
   Future<void> _boot() async {
     setState(() { _loading = true; _bootError = null; });
     await _api.loadSession();
+    final prefs = await SharedPreferences.getInstance();
+    _dark = prefs.getBool('theme_dark') ?? false;
+    appDark = _dark;
     if (_api.token == null) {
       setState(() { _loading = false; _signedIn = false; });
       return;
@@ -161,10 +172,12 @@ class _ShellState extends State<Shell> {
     final c = _c;
     final hue = kHue[_role] ?? kHue['Admin']!;
     final hue2 = kHue2[_role] ?? kHue2['Admin']!;
+    final brightness = _dark ? Brightness.dark : Brightness.light;
     final theme = ThemeData(
       useMaterial3: true,
-      colorScheme: ColorScheme.fromSeed(seedColor: hue, primary: hue, secondary: hue2),
-      scaffoldBackgroundColor: kBg,
+      brightness: brightness,
+      colorScheme: ColorScheme.fromSeed(seedColor: hue, primary: hue, secondary: hue2, brightness: brightness),
+      scaffoldBackgroundColor: kOuterBg,
       appBarTheme: AppBarTheme(backgroundColor: hue, foregroundColor: Colors.white),
     );
     if (!_loading && !_signedIn) {
@@ -207,7 +220,7 @@ class _ShellState extends State<Shell> {
       children: [
         Text('Could not load data from ${_api.baseUrl}'),
         const SizedBox(height: 8),
-        Text(_bootError ?? '', style: const TextStyle(color: kBad)),
+        Text(_bootError ?? '', style: TextStyle(color: kBad)),
         const SizedBox(height: 12),
         const Text('Start the backend (see README), then retry.'),
         const SizedBox(height: 8),
@@ -278,6 +291,11 @@ class _ShellState extends State<Shell> {
         Text(_page == null ? _role : _page!,
             style: const TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.w800)),
       ])),
+      IconButton(
+        icon: Icon(_dark ? Icons.light_mode : Icons.dark_mode, color: Colors.white, size: 20),
+        tooltip: _dark ? 'Light theme' : 'Dark theme',
+        onPressed: _toggleTheme,
+      ),
       Icon(c.api.online ? Icons.cloud_done : Icons.cloud_off, color: Colors.white70, size: 18),
       const SizedBox(width: 8),
       PopupMenuButton<String>(
@@ -317,7 +335,7 @@ class _ShellState extends State<Shell> {
             label: Text(r),
             selected: selected,
             selectedColor: color,
-            backgroundColor: Colors.white,
+            backgroundColor: kCard,
             side: BorderSide(color: color.withOpacity(0.3)),
             labelStyle: TextStyle(color: selected ? Colors.white : kInk, fontWeight: FontWeight.w700),
             onSelected: (_) => _switchRole(r),
@@ -371,7 +389,7 @@ class _ShellState extends State<Shell> {
     final hue = kHue[_role] ?? kHue['Admin']!;
     final hue2 = kHue2[_role] ?? kHue2['Admin']!;
     return Container(
-      decoration: const BoxDecoration(color: Colors.white,
+      decoration: BoxDecoration(color: kCard,
           border: Border(top: BorderSide(color: kLine))),
       padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
       child: Row(
